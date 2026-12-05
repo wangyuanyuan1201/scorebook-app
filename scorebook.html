@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>2027 スコア判読準備 v42</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#17221d;color:white;font:14px system-ui;touch-action:none}body{display:flex;flex-direction:column;height:100dvh;padding:8px;gap:6px}button,label{font:inherit;background:white;color:#17221d;border:0;border-radius:6px;padding:10px}header,footer{display:flex;gap:5px;flex-wrap:wrap}canvas{width:100%;height:100%;display:block;touch-action:none}#stage{flex:1;min-height:0;position:relative}#loupe{position:absolute;right:5px;top:5px;width:110px;height:110px;border:2px solid white;pointer-events:none;display:none}p{margin:0}button:disabled{opacity:.4}
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>2027 スコア判読準備 v43</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#17221d;color:white;font:14px system-ui;touch-action:none}body{display:flex;flex-direction:column;height:100dvh;padding:8px;gap:6px}button,label{font:inherit;background:white;color:#17221d;border:0;border-radius:6px;padding:10px}header,footer{display:flex;gap:5px;flex-wrap:wrap}canvas{width:100%;height:100%;display:block;touch-action:none}#stage{flex:1;min-height:0;position:relative}#loupe{position:absolute;right:5px;top:5px;width:110px;height:110px;border:2px solid white;pointer-events:none;display:none}p{margin:0}button:disabled{opacity:.4}
 #review .preview::before,#review .preview::after{content:"";position:absolute;pointer-events:none}
 #review .preview::before{left:16%;right:0;top:50%;border-top:1px dashed #999}
 #review .preview::after{left:58%;top:0;bottom:0;border-left:1px dashed #999;z-index:0}
@@ -152,7 +152,7 @@ function alignByMarks(gray,refs,marks,homes){
   const points=found.map((p,i)=>({x:(p||predicted[i]).x,y:(p||predicted[i]).y}));
   return validAlignFrame(points)?{points,count:found.filter(Boolean).length,marks:2}:null;
 }
-function locateReference(gray, ref, home, local=false) {
+function locateReferenceXY(gray, ref, home, local=false) {
   const size = 2*patchRadius+1;
   const pixels = Uint8Array.from(atob(ref.pixels),ch=>ch.charCodeAt(0));
   if(pixels.length!==size*size || ![ref.x,ref.y,ref.dx,ref.dy].every(Number.isInteger)) return null;
@@ -181,6 +181,46 @@ function locateReference(gray, ref, home, local=false) {
   const best=candidates[0];
   if(!best || best.score<(local?0.63:0.67) || Math.hypot(best.x-hx,best.y-hy)>(local?14:38) || candidates.some(c=>best.rank-c.rank<0.022 && Math.hypot(c.x-best.x,c.y-best.y)>5)) return null;
   return {x:best.x*w/matchWidth,y:best.y*h/matchHeight,score:best.score};
+}
+// Retain the fast original match; retry unsuccessful points with local rotation.
+function locateReference(gray,ref,home,local=false){
+  return locateReferenceXY(gray,ref,home,local) || locateReferenceTheta(gray,ref,home,local);
+}
+function locateReferenceTheta(gray,ref,home,local=false){
+  const size=2*patchRadius+1,pixels=Uint8Array.from(atob(ref.pixels),c=>c.charCodeAt(0));
+  if(pixels.length!==size*size||![ref.x,ref.y,ref.dx,ref.dy].every(Number.isInteger))return null;
+  const samples=[];
+  for(let j=0;j<size;j+=2)for(let i=0;i<size;i+=2)samples.push([i-ref.dx,j-ref.dy,pixels[j*size+i]]);
+  const n=samples.length,mean=samples.reduce((a,p)=>a+p[2],0)/n;
+  const centered=samples.map(p=>p[2]-mean),energy=centered.reduce((a,v)=>a+v*v,0);
+  if(energy<n*144)return null;
+  const hx=home.x*matchWidth/w,hy=home.y*matchHeight/h,rx=local?14:38,ry=local?14:50,limit=local?14:38;
+  const cache=new Map();
+  function template(angle){
+    if(cache.has(angle))return cache.get(angle);
+    const t=angle*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+    const pts=samples.map(([x,y])=>{const u=c*x-s*y,v=s*x+c*y,ix=Math.floor(u),iy=Math.floor(v),fx=u-ix,fy=v-iy;return [ix,iy,(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy]});
+    const q={pts,minX:Math.min(...pts.map(p=>p[0])),maxX:Math.max(...pts.map(p=>p[0]))+1,minY:Math.min(...pts.map(p=>p[1])),maxY:Math.max(...pts.map(p=>p[1]))+1};cache.set(angle,q);return q;
+  }
+  function evaluate(x,y,angle){
+    const d=Math.hypot(x-hx,y-hy);if(d>limit||Math.abs(x-hx)>rx||Math.abs(y-hy)>ry)return null;
+    const t=template(angle);if(x+t.minX<0||x+t.maxX>=matchWidth||y+t.minY<0||y+t.maxY>=matchHeight)return null;
+    let sum=0,sq=0,dot=0;
+    for(let k=0;k<n;k++){const [ix,iy,a,b,c,e]=t.pts[k],p=(y+iy)*matchWidth+x+ix,v=a*gray[p]+b*gray[p+1]+c*gray[p+matchWidth]+e*gray[p+matchWidth+1];sum+=v;sq+=v*v;dot+=v*centered[k];}
+    const variance=sq-sum*sum/n;if(variance<=0)return null;
+    const score=dot/Math.sqrt(energy*variance);return {x,y,angle,score,rank:score-0.009*d};
+  }
+  const coarse=[];
+  for(let angle=-15;angle<=15;angle+=5)for(let y=Math.ceil(hy-ry);y<=hy+ry;y+=2)for(let x=Math.ceil(hx-rx);x<=hx+rx;x+=2){const q=evaluate(x,y,angle);if(q&&q.score>=0.45)coarse.push(q);}
+  coarse.sort((a,b)=>b.rank-a.rank);
+  const seeds=[];for(const q of coarse){if(!seeds.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<=3&&Math.abs(p.angle-q.angle)<=5))seeds.push(q);if(seeds.length>=12)break;}
+  const refined=[],seen=new Set();
+  for(const q of seeds)for(let a=Math.max(-15,q.angle-4);a<=Math.min(15,q.angle+4);a++)for(let y=q.y-2;y<=q.y+2;y++)for(let x=q.x-2;x<=q.x+2;x++){
+    const key=x+','+y+','+a;if(seen.has(key))continue;seen.add(key);const v=evaluate(x,y,a);if(v)refined.push(v);
+  }
+  const candidates=coarse.concat(refined).sort((a,b)=>b.rank-a.rank),best=candidates[0];
+  if(!best||best.score<(local?0.63:0.67)||candidates.some(q=>best.rank-q.rank<0.022&&Math.hypot(q.x-best.x,q.y-best.y)>5))return null;
+  return {x:best.x*w/matchWidth,y:best.y*h/matchHeight,score:best.score,theta:best.angle};
 }
 // Work in the same 640 x 896 coordinate system as the reference patches.
 function predictPair(refs, hits, i, j) {
