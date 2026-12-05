@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>2027 スコア判読準備 v43</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#17221d;color:white;font:14px system-ui;touch-action:none}body{display:flex;flex-direction:column;height:100dvh;padding:8px;gap:6px}button,label{font:inherit;background:white;color:#17221d;border:0;border-radius:6px;padding:10px}header,footer{display:flex;gap:5px;flex-wrap:wrap}canvas{width:100%;height:100%;display:block;touch-action:none}#stage{flex:1;min-height:0;position:relative}#loupe{position:absolute;right:5px;top:5px;width:110px;height:110px;border:2px solid white;pointer-events:none;display:none}p{margin:0}button:disabled{opacity:.4}
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>2027 スコア判読準備 v44</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#17221d;color:white;font:14px system-ui;touch-action:none}body{display:flex;flex-direction:column;height:100dvh;padding:8px;gap:6px}button,label{font:inherit;background:white;color:#17221d;border:0;border-radius:6px;padding:10px}header,footer{display:flex;gap:5px;flex-wrap:wrap}canvas{width:100%;height:100%;display:block;touch-action:none}#stage{flex:1;min-height:0;position:relative}#loupe{position:absolute;right:5px;top:5px;width:110px;height:110px;border:2px solid white;pointer-events:none;display:none}p{margin:0}button:disabled{opacity:.4}
 #review .preview::before,#review .preview::after{content:"";position:absolute;pointer-events:none}
 #review .preview::before{left:16%;right:0;top:50%;border-top:1px dashed #999}
 #review .preview::after{left:58%;top:0;bottom:0;border-left:1px dashed #999;z-index:0}
@@ -45,7 +45,7 @@ body>section{top:58px!important}
 #steps button{flex:1;white-space:nowrap;padding:2px;font-size:14px}
 #steps button[aria-current=step]{background:#a9e9b7}
 #steps button:disabled{background:#b5b9b7;color:#424a45;opacity:.6}
-</style><nav id="steps" aria-label="作業工程"></nav><header><label>写真・PDF<input id="file" type="file" accept="image/*,application/pdf,.pdf" hidden></label><button id="reset" disabled>初期位置</button><button id="fit" disabled>全体</button><button id="minus" disabled>−</button><button id="plus" disabled>＋</button><select id="pages" hidden aria-label="PDFページ"></select></header><p>四隅：微調整／2本指：画像の拡大・移動</p><div id="stage"><canvas id="cv"></canvas><canvas id="loupe" width="220" height="220"></canvas></div><footer><button id="registerRef" disabled>基準画像登録</button><button id="markRef" disabled>基準マーク登録</button><button id="autoAlign" disabled>自動アライメント</button><button id="nextPoint" disabled>次のポイントへ</button><button id="savedGames">保存済み試合</button><button id="backupGame">バックアップ</button><button id="restoreBackup">復元</button><input id="backupInput" type="file" accept=".json" hidden><button id="teamRoster">選手名簿</button><button id="save" disabled>上下位置確定・判読ZIP出力</button><button id="restore">判読ZIP再開</button><button id="importResult" disabled>判読JSON取込</button><input id="zipInput" type="file" accept=".zip" hidden><input id="resultInput" type="file" accept=".json" hidden></footer><p id="saveState" style="margin:2px 8px;color:#ffd580">未保存</p><p id="status">原本写真を選択してください</p><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
+</style><nav id="steps" aria-label="作業工程"></nav><header><label>写真・PDF<input id="file" type="file" accept="image/*,application/pdf,.pdf" hidden></label><button id="reset" disabled>初期位置</button><button id="fit" disabled>全体</button><button id="minus" disabled>−</button><button id="plus" disabled>＋</button><select id="pages" hidden aria-label="PDFページ"></select></header><p>四隅：微調整／2本指：画像の拡大・移動</p><div id="stage"><canvas id="cv"></canvas><canvas id="loupe" width="220" height="220"></canvas></div><footer><button id="registerRef" disabled>基準画像登録</button><button id="markRef" disabled>基準マーク登録</button><button id="refManage">基準管理</button><button id="autoAlign" disabled>自動アライメント</button><button id="nextPoint" disabled>次のポイントへ</button><button id="savedGames">保存済み試合</button><button id="backupGame">バックアップ</button><button id="restoreBackup">復元</button><input id="backupInput" type="file" accept=".json" hidden><button id="teamRoster">選手名簿</button><button id="save" disabled>上下位置確定・判読ZIP出力</button><button id="restore">判読ZIP再開</button><button id="importResult" disabled>判読JSON取込</button><input id="zipInput" type="file" accept=".zip" hidden><input id="resultInput" type="file" accept=".json" hidden></footer><p id="saveState" style="margin:2px 8px;color:#ffd580">未保存</p><p id="status">原本写真を選択してください</p><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),loupe=$('loupe');let img=new Image(),w=0,h=0,frames=[],s=1,ox=0,oy=0,base=1,contacts=new Map(),drag=null,gesture=null;const initial=[[[0.31553339173433054,0.057353316036112226],[0.9624696866458298,0.057353316036112226],[0.9624696866458298,0.46304722311948654],[0.31553339173433054,0.46304722311948654]],[[0.32012375876947824,0.5672579149821747],[0.9763603511324143,0.5672579149821747],[0.9763603511324143,0.9818743004515174],[0.32012375876947824,0.9818743004515174]]];let pointIndex=-1;
 function nextPoint(){
  if(!w||frames.length!==2||contacts.size)return;
@@ -80,12 +80,11 @@ function captureReference(gray, p) {
 }
 $('registerRef').onclick = () => {
   if(!w || frames.length!==2) return;
-  if(!confirm('現在の8点を基準画像として登録しますか？ 登録済みの場合は置き換えます。')) return;
+  if(!confirm('現在の8点を基準画像として登録しますか？')) return;
   try {
     const gray = grayscaleOriginal();
     const points = frames.flat().map(p=>captureReference(gray,p));
-    localStorage.setItem(referenceKey,JSON.stringify({format:1,points}));
-    $('status').textContent='8点の基準画像を登録しました';
+    if(saveAlignProfile({format:1,points},false)) $('status').textContent='8点の基準画像を登録しました';
   } catch { $('status').textContent='基準画像を保存できませんでした'; }
 };
 // Separate optional alignment marks from the eight grid corners.
@@ -134,12 +133,60 @@ $('markRef').onclick=()=>{
     if(chosen.length!==4||token!==loadToken)return;
     try{const gray=grayscaleOriginal(), points=corners.map(p=>captureReference(gray,p)),marks=chosen.map(p=>captureReference(gray,p));
       for(const m of marks){const a=Array.from(atob(m.pixels),c=>c.charCodeAt(0)),mean=a.reduce((x,y)=>x+y,0)/a.length;if(a.reduce((x,y)=>x+(y-mean)**2,0)/a.length<144)throw Error('特徴が少ないマークがあります。印刷文字や枠端を選択してください')}
-      localStorage.setItem(markReferenceKey,JSON.stringify({format:1,points,marks}));
-      $('status').textContent='基準マーク4点と四隅8点を登録しました';dialog.close();
+      if(saveAlignProfile({format:1,points,marks},true)){ $('status').textContent='基準マーク4点と四隅8点を登録しました';dialog.close();}
     }catch(e){alert(e.message||'登録失敗')}
   });
   btn(bar,'取消',()=>dialog.close());dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();paint();
 };
+
+const alignProfilesKey='scorebook_align_profiles_v44';
+function readAlignProfiles(){
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+ const saved=read(alignProfilesKey);if(saved?.format===1&&Array.isArray(saved.items))return saved;
+ const legacy=read(referenceKey),marked=read(markReferenceKey);
+ const a=legacy?.format===1&&legacy.points?.length===8?legacy:null;
+ const b=marked?.format===1&&marked.points?.length===8&&marked.marks?.length===4?marked:null;
+ return {format:1,items:a||b?[{id:'legacy',name:'基準①（従来登録）',legacy:a,marked:b}]:[],last:null};
+}
+function writeAlignProfiles(data){localStorage.setItem(alignProfilesKey,JSON.stringify(data));}
+function saveAlignProfile(ref,marked){
+ const data=readAlignProfiles();
+ const menu=data.items.map((p,i)=>(i+1)+'：'+p.name).join('\n');
+ const choice=prompt('0：新規追加（最大10）／番号：上書き\n'+menu,'0');
+ if(choice===null)return false;
+ if(!/^\d+$/.test(choice.trim())){alert('番号を入力してください');return false}
+ const n=Number(choice);if(n<0||n>data.items.length||(n===0&&data.items.length>=10)){alert('登録番号または最大10件を確認してください');return false}
+ const old=n?data.items[n-1]:null;
+ const name=prompt('基準名',old?.name||'基準'+(data.items.length+1));if(name===null)return false;
+ const item={id:old?.id||crypto.randomUUID(),name:name.trim()||'基準',legacy:marked?null:ref,marked:marked?ref:null};
+ if(n)data.items[n-1]=item;else data.items.push(item);
+ writeAlignProfiles(data);return true;
+}
+$('refManage').onclick=()=>{
+ const panel=el('dialog',undefined,document.body);panel.style.cssText='width:min(94vw,520px);max-height:85dvh;overflow:auto;background:#102344;color:white;padding:12px;border:1px solid #c6a25c';
+ const render=()=>{panel.replaceChildren();const data=readAlignProfiles();el('h3','基準管理 '+data.items.length+'/10',panel);
+ data.items.forEach((p,i)=>{const row=el('div',undefined,panel);row.style.cssText='padding:8px 0;border-bottom:1px solid #888';el('p',(i+1)+'：'+p.name+(i===0?'（優先基準）':'')+(data.last===p.id?' ★':''),row);
+ btn(row,'名称変更',()=>{const n=prompt('基準名',p.name);if(n?.trim()){p.name=n.trim();try{writeAlignProfiles(data);render()}catch(e){alert(e.message)}}});
+ btn(row,'削除',()=>{if(confirm(p.name+' を削除しますか？')){data.items.splice(i,1);if(data.last===p.id)data.last=null;try{writeAlignProfiles(data);render()}catch(e){alert(e.message)}}});
+ });btn(panel,'閉じる',()=>panel.close());};panel.onclose=()=>panel.remove();document.body.append(panel);render();panel.showModal();
+};
+function alignProfile(gray,p,f,i){
+ let m=null;const mr=p.marked,ref=p.legacy;
+ if(mr)try{m=alignByMarks(gray,mr.points.slice(i*4,i*4+4),mr.marks.slice(i*2,i*2+2),f)}catch{}
+ if(m)return m;
+ const backup=ref||mr;return backup?alignFrame(gray,backup.points.slice(i*4,i*4+4),f):{points:f,count:0};
+}
+function alignNoOverlap(out){return out[0].points[3].y<out[1].points[0].y&&out[0].points[2].y<out[1].points[1].y;}
+function blurAlignImage(src,width,height,radius){
+ const tmp=new Float32Array(src.length),dst=new Uint8Array(src.length);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){let n=0,sum=0;for(let d=-radius;d<=radius;d++){sum+=src[y*width+Math.max(0,Math.min(width-1,x+d))];n++}tmp[y*width+x]=sum/n;}
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){let sum=0;for(let d=-radius;d<=radius;d++)sum+=tmp[Math.max(0,Math.min(height-1,y+d))*width+x];dst[y*width+x]=Math.round(sum/(2*radius+1));}return dst;
+}
+function processedAlignRef(ref,mode){const size=2*patchRadius+1,src=Uint8Array.from(atob(ref.pixels),c=>c.charCodeAt(0));let out=blurAlignImage(src,size,size,mode===2?2:1);
+ if(mode===3)out=Uint8Array.from(src,(v,i)=>Math.max(0,Math.min(255,128+2*(v-out[i]))));
+ return {...ref,pixels:btoa(String.fromCharCode(...out))};}
+function alignDistance(a,b){return Math.hypot((a.x-b.x)*matchWidth/w,(a.y-b.y)*matchHeight/h)}
+
 function alignByMarks(gray,refs,marks,homes){
   // Estimate mark search centers from current corners and registered geometry.
   const estimated=predictPair([...refs,...marks],homes,0,2);
@@ -150,9 +197,9 @@ function alignByMarks(gray,refs,marks,homes){
   if(!predicted||!validAlignFrame(predicted))return null;
   const found=predicted.map((p,i)=>locateReference(gray,refs[i],p,true));
   const points=found.map((p,i)=>({x:(p||predicted[i]).x,y:(p||predicted[i]).y}));
-  return validAlignFrame(points)?{points,count:found.filter(Boolean).length,marks:2}:null;
+  return validAlignFrame(points)?{points,count:found.filter(Boolean).length,marks:2,mask:found.map(Boolean)}:null;
 }
-function locateReferenceXY(gray, ref, home, local=false) {
+function locateReference(gray, ref, home, local=false) {
   const size = 2*patchRadius+1;
   const pixels = Uint8Array.from(atob(ref.pixels),ch=>ch.charCodeAt(0));
   if(pixels.length!==size*size || ![ref.x,ref.y,ref.dx,ref.dy].every(Number.isInteger)) return null;
@@ -181,46 +228,6 @@ function locateReferenceXY(gray, ref, home, local=false) {
   const best=candidates[0];
   if(!best || best.score<(local?0.63:0.67) || Math.hypot(best.x-hx,best.y-hy)>(local?14:38) || candidates.some(c=>best.rank-c.rank<0.022 && Math.hypot(c.x-best.x,c.y-best.y)>5)) return null;
   return {x:best.x*w/matchWidth,y:best.y*h/matchHeight,score:best.score};
-}
-// Retain the fast original match; retry unsuccessful points with local rotation.
-function locateReference(gray,ref,home,local=false){
-  return locateReferenceXY(gray,ref,home,local) || locateReferenceTheta(gray,ref,home,local);
-}
-function locateReferenceTheta(gray,ref,home,local=false){
-  const size=2*patchRadius+1,pixels=Uint8Array.from(atob(ref.pixels),c=>c.charCodeAt(0));
-  if(pixels.length!==size*size||![ref.x,ref.y,ref.dx,ref.dy].every(Number.isInteger))return null;
-  const samples=[];
-  for(let j=0;j<size;j+=2)for(let i=0;i<size;i+=2)samples.push([i-ref.dx,j-ref.dy,pixels[j*size+i]]);
-  const n=samples.length,mean=samples.reduce((a,p)=>a+p[2],0)/n;
-  const centered=samples.map(p=>p[2]-mean),energy=centered.reduce((a,v)=>a+v*v,0);
-  if(energy<n*144)return null;
-  const hx=home.x*matchWidth/w,hy=home.y*matchHeight/h,rx=local?14:38,ry=local?14:50,limit=local?14:38;
-  const cache=new Map();
-  function template(angle){
-    if(cache.has(angle))return cache.get(angle);
-    const t=angle*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
-    const pts=samples.map(([x,y])=>{const u=c*x-s*y,v=s*x+c*y,ix=Math.floor(u),iy=Math.floor(v),fx=u-ix,fy=v-iy;return [ix,iy,(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy]});
-    const q={pts,minX:Math.min(...pts.map(p=>p[0])),maxX:Math.max(...pts.map(p=>p[0]))+1,minY:Math.min(...pts.map(p=>p[1])),maxY:Math.max(...pts.map(p=>p[1]))+1};cache.set(angle,q);return q;
-  }
-  function evaluate(x,y,angle){
-    const d=Math.hypot(x-hx,y-hy);if(d>limit||Math.abs(x-hx)>rx||Math.abs(y-hy)>ry)return null;
-    const t=template(angle);if(x+t.minX<0||x+t.maxX>=matchWidth||y+t.minY<0||y+t.maxY>=matchHeight)return null;
-    let sum=0,sq=0,dot=0;
-    for(let k=0;k<n;k++){const [ix,iy,a,b,c,e]=t.pts[k],p=(y+iy)*matchWidth+x+ix,v=a*gray[p]+b*gray[p+1]+c*gray[p+matchWidth]+e*gray[p+matchWidth+1];sum+=v;sq+=v*v;dot+=v*centered[k];}
-    const variance=sq-sum*sum/n;if(variance<=0)return null;
-    const score=dot/Math.sqrt(energy*variance);return {x,y,angle,score,rank:score-0.009*d};
-  }
-  const coarse=[];
-  for(let angle=-15;angle<=15;angle+=5)for(let y=Math.ceil(hy-ry);y<=hy+ry;y+=2)for(let x=Math.ceil(hx-rx);x<=hx+rx;x+=2){const q=evaluate(x,y,angle);if(q&&q.score>=0.45)coarse.push(q);}
-  coarse.sort((a,b)=>b.rank-a.rank);
-  const seeds=[];for(const q of coarse){if(!seeds.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<=3&&Math.abs(p.angle-q.angle)<=5))seeds.push(q);if(seeds.length>=12)break;}
-  const refined=[],seen=new Set();
-  for(const q of seeds)for(let a=Math.max(-15,q.angle-4);a<=Math.min(15,q.angle+4);a++)for(let y=q.y-2;y<=q.y+2;y++)for(let x=q.x-2;x<=q.x+2;x++){
-    const key=x+','+y+','+a;if(seen.has(key))continue;seen.add(key);const v=evaluate(x,y,a);if(v)refined.push(v);
-  }
-  const candidates=coarse.concat(refined).sort((a,b)=>b.rank-a.rank),best=candidates[0];
-  if(!best||best.score<(local?0.63:0.67)||candidates.some(q=>best.rank-q.rank<0.022&&Math.hypot(q.x-best.x,q.y-best.y)>5))return null;
-  return {x:best.x*w/matchWidth,y:best.y*h/matchHeight,score:best.score,theta:best.angle};
 }
 // Work in the same 640 x 896 coordinate system as the reference patches.
 function predictPair(refs, hits, i, j) {
@@ -253,28 +260,82 @@ function alignFrame(gray,refs,homes){
   if(pairs.some(p=>best.rank-p.rank<0.12&&p.predicted.some((q,k)=>distance(q,best.predicted[k])>20)))return {points:homes,count:0};
   const found=best.predicted.map((p,k)=>k===best.i||k===best.j?hits[k]:find(k,p,true));
   const points=found.map((p,k)=>{const q=p||best.predicted[k];return {x:q.x,y:q.y}});
-  return validAlignFrame(points)?{points,count:found.filter(Boolean).length}:{points:homes,count:0};
+  return validAlignFrame(points)?{points,count:found.filter(Boolean).length,mask:found.map(Boolean)}:{points:homes,count:0};
 }
-function applyReferences() {
-  try {
-    const raw=localStorage.getItem(referenceKey), markRaw=localStorage.getItem(markReferenceKey);
-    if(!raw&&!markRaw)return '基準画像または基準マークを登録してください';
-    const read=t=>{try{return JSON.parse(t)}catch{return null}};
-    const ref=read(raw), mr=read(markRaw);
-    const legacy=ref?.format===1&&ref.points?.length===8;
-    const marked=mr?.format===1&&mr.points?.length===8&&mr.marks?.length===4;
-    const gray=grayscaleOriginal();
-    const out=frames.map((f,i)=>{
-      let m=null;
-      if(marked)try{m=alignByMarks(gray,mr.points.slice(i*4,i*4+4),mr.marks.slice(i*2,i*2+2),f)}catch{}
-      if(m)return m;
-      const backup=legacy?ref:marked?mr:null;
-      return backup?alignFrame(gray,backup.points.slice(i*4,i*4+4),f):{points:f,count:0};
-    });
-    if(out[0].points[3].y>=out[1].points[0].y||out[0].points[2].y>=out[1].points[1].y)return '上下枠が干渉するため変更しませんでした。手動調整してください';
-    frames=out.map(o=>o.points);pointIndex=-1;draw();
-    return '上段 '+out[0].count+'/4点（'+(out[0].marks?'マーク2点':'従来方式')+'） 下段 '+out[1].count+'/4点（'+(out[1].marks?'マーク2点':'従来方式')+'）。未検出点は仮位置。全点を確認してください';
-  }catch(e){return 'アライメント失敗：'+(e.message||'基準画像を確認してください')}
+function locateReferenceTheta(gray,ref,home,local=false,scaleOnly=false){
+  const size=2*patchRadius+1,pixels=Uint8Array.from(atob(ref.pixels),c=>c.charCodeAt(0));
+  if(pixels.length!==size*size||![ref.x,ref.y,ref.dx,ref.dy].every(Number.isInteger))return null;
+  const samples=[];
+  for(let j=0;j<size;j+=2)for(let i=0;i<size;i+=2)samples.push([i-ref.dx,j-ref.dy,pixels[j*size+i]]);
+  const n=samples.length,mean=samples.reduce((a,p)=>a+p[2],0)/n;
+  const centered=samples.map(p=>p[2]-mean),energy=centered.reduce((a,v)=>a+v*v,0);
+  if(energy<n*144)return null;
+  const hx=home.x*matchWidth/w,hy=home.y*matchHeight/h,rx=local?14:38,ry=local?14:50,limit=local?14:38;
+  const cache=new Map();
+  function template(angle){
+    if(cache.has(angle))return cache.get(angle);
+    const t=scaleOnly?0:angle*Math.PI/180, factor=scaleOnly?1+angle/100:1,c=Math.cos(t)*factor,s=Math.sin(t)*factor;
+    const pts=samples.map(([x,y])=>{const u=c*x-s*y,v=s*x+c*y,ix=Math.floor(u),iy=Math.floor(v),fx=u-ix,fy=v-iy;return [ix,iy,(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy]});
+    const q={pts,minX:Math.min(...pts.map(p=>p[0])),maxX:Math.max(...pts.map(p=>p[0]))+1,minY:Math.min(...pts.map(p=>p[1])),maxY:Math.max(...pts.map(p=>p[1]))+1};cache.set(angle,q);return q;
+  }
+  function evaluate(x,y,angle){
+    const d=Math.hypot(x-hx,y-hy);if(d>limit||Math.abs(x-hx)>rx||Math.abs(y-hy)>ry)return null;
+    const t=template(angle);if(x+t.minX<0||x+t.maxX>=matchWidth||y+t.minY<0||y+t.maxY>=matchHeight)return null;
+    let sum=0,sq=0,dot=0;
+    for(let k=0;k<n;k++){const [ix,iy,a,b,c,e]=t.pts[k],p=(y+iy)*matchWidth+x+ix,v=a*gray[p]+b*gray[p+1]+c*gray[p+matchWidth]+e*gray[p+matchWidth+1];sum+=v;sq+=v*v;dot+=v*centered[k];}
+    const variance=sq-sum*sum/n;if(variance<=0)return null;
+    const score=dot/Math.sqrt(energy*variance);return {x,y,angle,score,rank:score-0.009*d};
+  }
+  const coarse=[];
+  for(let angle=scaleOnly?-10:-15;angle<=(scaleOnly?10:15);angle+=5)for(let y=Math.ceil(hy-ry);y<=hy+ry;y+=2)for(let x=Math.ceil(hx-rx);x<=hx+rx;x+=2){const q=evaluate(x,y,angle);if(q&&q.score>=0.45)coarse.push(q);}
+  coarse.sort((a,b)=>b.rank-a.rank);
+  const seeds=[];for(const q of coarse){if(!seeds.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<=3&&Math.abs(p.angle-q.angle)<=5))seeds.push(q);if(seeds.length>=12)break;}
+  const refined=[],seen=new Set();
+  for(const q of seeds)for(let a=Math.max(scaleOnly?-10:-15,q.angle-4);a<=Math.min(scaleOnly?10:15,q.angle+4);a++)for(let y=q.y-2;y<=q.y+2;y++)for(let x=q.x-2;x<=q.x+2;x++){
+    const key=x+','+y+','+a;if(seen.has(key))continue;seen.add(key);const v=evaluate(x,y,a);if(v)refined.push(v);
+  }
+  const candidates=coarse.concat(refined).sort((a,b)=>b.rank-a.rank),best=candidates[0];
+  if(!best||best.score<(local?0.63:0.67)||candidates.some(q=>best.rank-q.rank<0.022&&Math.hypot(q.x-best.x,q.y-best.y)>5))return null;
+  return {x:best.x*w/matchWidth,y:best.y*h/matchHeight,score:best.score,theta:best.angle};
+}
+
+
+function applyReferences(){
+ try{
+  const data=readAlignProfiles();if(!data.items.length)return '基準画像または基準マークを登録してください';
+  const gray=grayscaleOriginal(),homes=frames.map(f=>f.map(p=>({...p}))),first=data.items[0];
+  const out=homes.map((f,i)=>alignProfile(gray,first,f,i));
+  if(!alignNoOverlap(out))return '上下枠が干渉するため変更しませんでした。手動調整してください';
+  const baseline=out.map(o=>o.count);let last=first.id;
+  const sources=out.map(o=>Array(4).fill(first));
+  out.forEach(o=>{o.mask=o.mask||[false,false,false,false]});
+  const complete=()=>out.every(o=>o.count===4);
+  function add(i,k,p,profile){if(!p||out[i].mask[k])return false;const old=out[i].points[k];out[i].points[k]={x:p.x,y:p.y};if(!validAlignFrame(out[i].points)||!alignNoOverlap(out)){out[i].points[k]=old;return false}out[i].mask[k]=true;out[i].count++;sources[i][k]=profile;last=profile.id;return true;}
+  const rest=data.items.slice(1).sort((a,b)=>Number(b.id===data.last)-Number(a.id===data.last));
+  for(const profile of rest){if(complete())break;for(let i=0;i<2;i++){if(out[i].count===4)continue;let o;try{o=alignProfile(gray,profile,homes[i],i)}catch{continue}if(!o.count)continue;
+    if(!out[i].count){const previous=out[i];out[i]={...o,mask:o.mask||[false,false,false,false]};if(!alignNoOverlap(out)){out[i]=previous;continue}sources[i].fill(profile);last=profile.id;continue}
+    for(let k=0;k<4;k++)if(o.mask?.[k]&&alignDistance(o.points[k],out[i].points[k])<=24)add(i,k,o.points[k],profile);
+  }}
+  // Additional stages never modify previously accepted points. Search only near a predicted corner.
+  let blurred=null,high=null;const size=2*patchRadius+1;
+  const profilesFor=i=>[...new Set([...sources[i],first,...rest])];
+  const referenceFor=(p,i,k)=>{const r=p.marked||p.legacy;return r?.points?.[i*4+k]};
+  for(let stage=0;stage<4&&!complete();stage++){
+   if(stage===1&&!blurred){blurred=blurAlignImage(gray,matchWidth,matchHeight,1);high=Uint8Array.from(gray,(v,j)=>Math.max(0,Math.min(255,128+2*(v-blurred[j]))));}
+   for(let i=0;i<2;i++){if(out[i].count<2)continue;for(let k=0;k<4;k++){if(out[i].mask[k])continue;const home=out[i].points[k];
+    // Full raw-template coverage; costly transformed retries use the most relevant two profiles.
+    const candidates=profilesFor(i).slice(0,stage===0?10:2);
+    for(const profile of candidates){const ref=referenceFor(profile,i,k);if(!ref)continue;let hit=null;try{
+      if(stage===0)hit=locateReference(gray,ref,home,true);
+      else if(stage===1)hit=locateReference(gray,processedAlignRef(ref,1),home,true)||locateReference(gray,processedAlignRef(ref,2),home,true)||locateReference(blurred,processedAlignRef(ref,1),home,true)||locateReference(high,processedAlignRef(ref,3),home,true);
+      else hit=locateReferenceTheta(gray,ref,home,true,stage===3);
+    }catch{}if(hit&&add(i,k,hit,profile))break;
+    }
+   }}
+  }
+  frames=out.map(o=>o.points);pointIndex=-1;draw();data.last=last;try{writeAlignProfiles(data)}catch{}
+  return '上段 '+out[0].count+'/4点（従来 '+baseline[0]+'） 下段 '+out[1].count+'/4点（従来 '+baseline[1]+'）。未検出点は仮位置。全点を確認してください';
+ }catch(e){return 'アライメント失敗：'+(e.message||'基準画像を確認してください')}
 }
 $('autoAlign').onclick=()=>{
   if(!w||frames.length!==2||contacts.size)return;
