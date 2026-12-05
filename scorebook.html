@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>2027 スコア判読準備 v41</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#17221d;color:white;font:14px system-ui;touch-action:none}body{display:flex;flex-direction:column;height:100dvh;padding:8px;gap:6px}button,label{font:inherit;background:white;color:#17221d;border:0;border-radius:6px;padding:10px}header,footer{display:flex;gap:5px;flex-wrap:wrap}canvas{width:100%;height:100%;display:block;touch-action:none}#stage{flex:1;min-height:0;position:relative}#loupe{position:absolute;right:5px;top:5px;width:110px;height:110px;border:2px solid white;pointer-events:none;display:none}p{margin:0}button:disabled{opacity:.4}
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>2027 スコア判読準備 v42</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#17221d;color:white;font:14px system-ui;touch-action:none}body{display:flex;flex-direction:column;height:100dvh;padding:8px;gap:6px}button,label{font:inherit;background:white;color:#17221d;border:0;border-radius:6px;padding:10px}header,footer{display:flex;gap:5px;flex-wrap:wrap}canvas{width:100%;height:100%;display:block;touch-action:none}#stage{flex:1;min-height:0;position:relative}#loupe{position:absolute;right:5px;top:5px;width:110px;height:110px;border:2px solid white;pointer-events:none;display:none}p{margin:0}button:disabled{opacity:.4}
 #review .preview::before,#review .preview::after{content:"";position:absolute;pointer-events:none}
 #review .preview::before{left:16%;right:0;top:50%;border-top:1px dashed #999}
 #review .preview::after{left:58%;top:0;bottom:0;border-left:1px dashed #999;z-index:0}
@@ -97,19 +97,27 @@ $('markRef').onclick=()=>{
   const dialog=document.createElement('dialog');
   dialog.style.cssText='width:min(96vw,560px);max-height:90dvh;overflow:auto;background:#102344;color:white;padding:12px;border:1px solid #c6a25c;touch-action:pan-y';
   const title=el('h3','基準マーク登録',dialog), note=el('p','',dialog);
-  const c=el('canvas',undefined,dialog);c.style.cssText='width:100%;height:auto;max-height:60dvh;object-fit:contain;touch-action:manipulation';
+  const c=el('canvas',undefined,dialog);c.style.cssText='width:100%;height:auto;max-height:60dvh;object-fit:contain;touch-action:none;pointer-events:auto;cursor:crosshair';
   const bar=el('div',undefined,dialog);bar.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin-top:8px';
   let crop=null;
   function paint(){
     const area=crop||{x:0,y:0,width:w,height:h};
     const scale=Math.min(800/area.width,1000/area.height);
     c.width=Math.max(1,Math.round(area.width*scale));c.height=Math.max(1,Math.round(area.height*scale));
+    c.style.aspectRatio=c.width+" / "+c.height;
     const g=c.getContext('2d');g.drawImage(img,area.x,area.y,area.width,area.height,0,0,c.width,c.height);
     for(const p of chosen){g.strokeStyle='#e59b25';g.lineWidth=2;g.beginPath();g.arc((p.x-area.x)/area.width*c.width,(p.y-area.y)/area.height*c.height,7,0,Math.PI*2);g.stroke()}
     note.textContent=chosen.length===4?'4点選択済み。登録を押してください。':(chosen.length<2?'上段':'下段')+' マーク'+(chosen.length%2+1)+'：'+(crop?'拡大画像で中心をタップ':'印刷文字・固有の枠端をタップして拡大')+'。2点は離して指定。';
     save.disabled=chosen.length!==4;
   }
-  c.onclick=e=>{
+  c.onpointerdown=e=>{
+    if(!e.isPrimary)return;
+    e.preventDefault();
+    c.setPointerCapture(e.pointerId);
+  };
+  c.onpointerup=e=>{
+    if(!e.isPrimary)return;
+    e.preventDefault();
     if(chosen.length===4||token!==loadToken)return;
     const r=c.getBoundingClientRect(),area=crop||{x:0,y:0,width:w,height:h};
     // object-fit contain may letterbox the canvas on short screens.
